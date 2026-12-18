@@ -34,6 +34,7 @@
 #include <QTextStream>
 
 #include "g2m.hpp"
+#include "gcodeclean.hpp"
 #include "nanotimer.hpp"
 #include "machineStatus.hpp"
 #include "interp_driver.hpp"
@@ -81,9 +82,15 @@ void g2m::interpret_file_async() {
                 gline = t.readLine();         // line of text excluding '\n'
                 glinebuffer += gline + '\n';
                 out << "(Gcode Line No." << gcode_lines << ")\n";
-                out << gline + '\n';
+                // Slicer-only commands are dropped before they reach RS274.
+                const QString clean = interpreterGcodeLine(gline);
+                if (!clean.isEmpty())
+                    out << clean + '\n';
                 gcode_lines++;
             }
+            // Give the interpreter an explicit program end; slicer output has
+            // none and would otherwise finish with an error.
+            out << "M2\n";
             fileHandle.close();
             tempFileHandle.close();
         }
@@ -108,7 +115,7 @@ void g2m::interpret_file_async() {
         }
         emit canonLineMessage(sLinebuffer);
     } else {
-        emit debugMessage( tr("File name must end with .ngc or .canon!") ); 
+        emit debugMessage( tr("File name must end with .ngc, .gcode or .canon!") ); 
         return;
     }
     

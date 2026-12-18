@@ -5,6 +5,7 @@
 
 #include <iostream>
 
+#include "gcodeclean.hpp"
 #include "interp_driver.hpp"
 
 namespace g2m {
@@ -12,10 +13,11 @@ namespace g2m {
 /// Runs one interpretation from start to finish on the worker thread.
 ///
 /// A .canon file is already the interpreter's output and is read straight
-/// through; a .ngc file is copied to a temporary file first, one line at a
-/// time with a comment carrying the source line number inserted after each,
-/// which is what lets a canon line be traced back to the g-code that
-/// produced it. Anything else is rejected.
+/// through; a .ngc/.gcode file is copied to a temporary file first, one line
+/// at a time with a comment carrying the source line number inserted after
+/// each, which is what lets a canon line be traced back to the g-code that
+/// produced it. Slicer-only commands are filtered out on the way. Anything
+/// else is rejected.
 void G2mWorker::interpret_file_async() {
     interrupted = false;
     nanotimer timer;
@@ -46,9 +48,16 @@ void G2mWorker::interpret_file_async() {
                 gline = t.readLine();
                 glinebuffer += gline + '\n';
                 out << "(Gcode Line No." << gcode_lines << ")\n";
-                out << gline + '\n';
+                // The editor shows the original slicer file; feed the
+                // interpreter only the RS274 subset it can actually execute.
+                const QString clean = interpreterGcodeLine(gline);
+                if (!clean.isEmpty())
+                    out << clean + '\n';
                 gcode_lines++;
             }
+            // Slicer files have no M2/M30, and the interpreter treats that as
+            // an error rather than a normal end of file.
+            out << "M2\n";
             fileHandle.close();
             tempFileHandle.close();
         }
@@ -72,7 +81,7 @@ void G2mWorker::interpret_file_async() {
         }
         emit canonLineMessage(sLinebuffer);
     } else {
-        emit debugMessage( tr("File name must end with .ngc or .canon!") );
+        emit debugMessage( tr("File name must end with .ngc, .gcode or .canon!") );
         return;
     }
 

@@ -59,6 +59,7 @@ qt_add_executable(qgcoder
     src/g2m/canonLine.cpp src/g2m/canonLine.hpp
     src/g2m/canonMotion.cpp src/g2m/canonMotion.hpp
     src/g2m/canonMotionless.cpp src/g2m/canonMotionless.hpp
+    src/g2m/gcodeclean.hpp
     src/g2m/g2m.cpp src/g2m/g2m.hpp
     src/g2m/g2mworker.cpp src/g2m/g2mworker.h
     src/g2m/gplayer.hpp
