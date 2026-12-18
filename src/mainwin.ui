@@ -344,7 +344,7 @@
     <string>Open G-code file...</string>
    </property>
    <property name="toolTip">
-    <string>Open G-code (*.ngc) file.</string>
+    <string>Open G-code (*.ngc, *.gcode) file.</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+O</string>

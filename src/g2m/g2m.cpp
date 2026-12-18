@@ -43,7 +43,8 @@ namespace g2m {
 /// Checks the file is one we can interpret, then runs it.
 /// \see interpret_file_async()
 void g2m::interpret_file() {
-    if (file.isEmpty() || (!file.endsWith(".ngc") && !file.endsWith(".canon"))) {
+    const bool isNgc = file.endsWith(".ngc") || file.endsWith(".gcode");
+    if (file.isEmpty() || (!isNgc && !file.endsWith(".canon"))) {
         infoMsg("No valid g-code file to interpret");
         return;
     }
@@ -58,7 +59,7 @@ void g2m::interpret_file_async() {
     timer.start();
     gcode_lines = 0;
 
-    if ( file.endsWith(".ngc") ) {
+    if (file.endsWith(".ngc") || file.endsWith(".gcode")) {
             // push g-code lines to ui:
         QFile fileHandle( file );
         QString gline;

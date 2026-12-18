@@ -22,12 +22,13 @@ void G2mWorker::interpret_file_async() {
     timer.start();
     gcode_lines = 0;
 
-    if ( file.isEmpty() || (!file.endsWith(".ngc") && !file.endsWith(".canon"))) {
+    const bool isNgc = file.endsWith(".ngc") || file.endsWith(".gcode");
+    if (file.isEmpty() || (!isNgc && !file.endsWith(".canon"))) {
         infoMsg("No valid g-code file to interpret");
         return;
     }
 
-    if ( file.endsWith(".ngc") ) {
+    if (isNgc) {
         QFile fileHandle( file );
         QString gline;
         QString glinebuffer;

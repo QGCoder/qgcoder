@@ -618,7 +618,7 @@ void MainWindow::onOpenFile()
     // comes back into the virtual file system so the rest of the code below
     // has the file it expects.
     QFileDialog::getOpenFileContent(
-        tr("GCode Files (*.ngc *.nc);; All files (*.*)"),
+        tr("GCode Files (*.ngc *.nc *.gcode);; All files (*.*)"),
         [this](const QString &name, const QByteArray &content) {
             if (name.isEmpty())
                 return;
@@ -637,7 +637,7 @@ void MainWindow::onOpenFile()
 #else
     const QString filename =
         QFileDialog::getOpenFileName(this, tr("Open G-code"), home_dir + "machinekit"_L1,
-                                     tr("GCode Files (*.ngc *.nc);; All files (*.*)"));
+                                     tr("GCode Files (*.ngc *.nc *.gcode);; All files (*.*)"));
     if (filename.isEmpty())
         return;
     if (openInViewer(filename) == 0)
@@ -755,7 +755,7 @@ void MainWindow::onSaveAs()
 #else
     const QString fileName =
         QFileDialog::getSaveFileName(this, tr("Save G-code (As)"), openFile,
-                                     tr("G-code Files (*.ngc *.nc);; All files (*.*)"));
+                                     tr("G-code Files (*.ngc *.nc *.gcode);; All files (*.*)"));
     if (!fileName.isEmpty())
         saveInBrowser(fileName);
 #endif
